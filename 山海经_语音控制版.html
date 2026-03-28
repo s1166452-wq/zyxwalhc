@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>山海经 - 仨特殊异兽交互图鉴</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Noto Serif SC', 'SimSun', serif; 
+            background: #0a0a0a;
+            color: #F5E6D3;
+            overflow-x: hidden;
+            position: relative;
+        }
+        /* 背景图 */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://i.postimg.cc/9XSHc34T/shan-hai-jing-bei-jing.jpg') center/cover no-repeat;
+            opacity: 0.4;
+            z-index: -1;
+        }
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(0,0,0,0.9);
+            padding: 1rem;
+            z-index: 50;
+            border-bottom: 1px solid rgba(212,175,55,0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        nav h1 { color: #D4AF37; font-size: 1.5rem; }
+        .lang-btn {
+            padding: 0.25rem 1rem;
+            border: 1px solid #D4AF37;
+            color: #D4AF37;
+            background: transparent;
+            border-radius: 9999px;
+            cursor: pointer;
+        }
+        header {
+            padding-top: 8rem;
+            padding-bottom: 4rem;
+            text-align: center;
+            position: relative;
+        }
+        header h2 { 
+            font-size: 3rem; 
+            color: #D4AF37; 
+            margin-bottom: 1rem;
+            text-shadow: 0 0 20px rgba(212,175,55,0.5);
+        }
+        header p { font-size: 1.25rem; color: rgba(245,230,211,0.7); }
+        #grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+            padding: 0 2rem 5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .card {
+            background: transparent;
+            border: 2px solid rgba(212,175,55,0.8);
+            border-radius: 16px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.2);
+            z-index: -1;
+            transition: all 0.3s;
+        }
+        .card:hover::before {
+            background: rgba(0,0,0,0.2);
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: #D4AF37;
+            box-shadow: 0 10px 30px rgba(212,175,55,0.3);
+        }
+        .card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+        .card h3 { color: #D4AF37; font-size: 1.5rem; margin-bottom: 0.5rem; }
+        .card .type { color: rgba(255,255,255,0.5); font-size: 0.875rem; }
+        #modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: url('https://i.postimg.cc/tgm6CdLk/shan-hai-jing-bei-jing4.jpg') center/cover no-repeat;
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 2rem;
+        }
+        #modal::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.2);
+            z-index: -1;
+        }
+        #modal.show { display: block; }
+        .modal-content {
+            background: transparent;
+            border: 2px solid rgba(212,175,55,0.8);
+            max-width: 900px;
+            margin: 0 auto;
+            border-radius: 20px;
+            padding: 2rem;
+            position: relative;
+        }
+        .modal-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.2);
+            border-radius: 20px;
+            z-index: -1;
+        }
+        .close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 2rem;
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.5);
+            cursor: pointer;
+        }
+        .interaction-area {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(212,175,55,0.5);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+        .interaction-area h4 {
+            color: #D4AF37;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+        .btn {
+            background: rgba(212,175,55,0.2);
+            border: 1px solid #D4AF37;
+            color: #F5E6D3;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 0.25rem;
+            transition: all 0.2s;
+        }
+        .btn:hover {
+            background: rgba(212,175,55,0.4);
+            transform: scale(1.05);
+        }
+        .sync-indicator {
+            width: 100%;
+            height: 20px;
+            background: #333;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        .sync-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #D4AF37, #C9372C);
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .countdown-overlay {
+            position: fixed;
+            inset: 0;
+            background: black;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            font-size: 5rem;
+            color: #D4AF37;
+        }
+        .taotie-growth {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 0px;
+            background: repeating-linear-gradient(45deg, #8B0000, #8B0000 10px, #660000 10px, #660000 20px);
+            transition: height 2s;
+            z-index: 40;
+        }
+        .touch-points {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .touch-point {
+            aspect-ratio: 1;
+            background: rgba(255,255,255,0.1);
+            border: 2px solid #333;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .touch-point:hover, .touch-point.active {
+            background: rgba(212,175,55,0.3);
+            border-color: #D4AF37;
+            box-shadow: 0 0 20px rgba(212,175,55,0.5);
+        }
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #333;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: #D4AF37;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .hidden { display: none !important; }
+        .fade-in { animation: fadeIn 0.5s; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .wing-left { 
+            transform: rotate(-15deg) translateX(-10px); 
+            filter: hue-rotate(-20deg);
+            transition: all 0.5s;
+        }
+        .wing-right { 
+            transform: rotate(15deg) translateX(10px); 
+            filter: hue-rotate(20deg);
+            transition: all 0.5s;
+        }
+        .mirror-effect {
+            transform: scaleX(-1);
+            transition: transform 0.5s;
+        }
+        .chaos-deform {
+            animation: chaosShake 0.5s infinite;
+        }
+        @keyframes chaosShake {
+            0%, 100% { transform: translate(0,0) rotate(0deg) scale(1); }
+            25% { transform: translate(5px,5px) rotate(2deg) scale(1.02); }
+            50% { transform: translate(-5px,-5px) rotate(-2deg) scale(0.98); }
+            75% { transform: translate(-5px,5px) rotate(1deg) scale(1.01); }
+        }
+        .taotie-devour {
+            animation: devourPulse 1s infinite;
+        }
+        @keyframes devourPulse {
+            0%, 100% { transform: scale(1); filter: brightness(1); }
+            50% { transform: scale(1.1); filter: brightness(1.3) contrast(1.2); }
+        }
+        .twist-interaction {
+            background: rgba(0,0,0,0.2);
+            border: 2px solid #C9372C;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-top: 1rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .twist-interaction::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(201,55,44,0.3) 0%, transparent 70%);
+            animation: twistPulse 3s ease-in-out infinite;
+        }
+        @keyframes twistPulse {
+            0%, 100% { transform: scale(0.8); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 1; }
+        }
+        .twist-text {
+            position: relative;
+            z-index: 1;
+            font-size: 1.2rem;
+            font-style: italic;
+            line-height: 1.8;
+            color: #F5E6D3;
+            text-shadow: 0 0 10px rgba(201,55,44,0.8);
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .twist-choices {
+            position: relative;
+            z-index: 1;
+            margin-top: 1.5rem;
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .twist-btn {
+            background: rgba(201,55,44,0.3);
+            border: 2px solid #C9372C;
+            color: #F5E6D3;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        .twist-btn:hover {
+            background: rgba(201,55,44,0.6);
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(201,55,44,0.5);
+        }
+        /* 饕餮眼睛 */
+        .eye-container {
+            position: fixed;
+            width: 60px;
+            height: 60px;
+            z-index: 100;
+            display: none;
+            pointer-events: none;
+        }
+        .eye {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 30%, #fff 0%, #ff4444 20%, #cc0000 60%, #660000 100%);
+            border-radius: 50%;
+            box-shadow: 
+                0 0 60px rgba(255,0,0,1),
+                0 0 100px rgba(255,50,0,0.8),
+                0 0 140px rgba(255,100,0,0.6),
+                inset 0 0 30px rgba(0,0,0,0.5);
+            animation: eyeBlink 3s infinite, eyeGlow 1.5s infinite alternate;
+        }
+        @keyframes eyeBlink {
+            0%, 96%, 100% { transform: scaleY(1); }
+            98% { transform: scaleY(0.1); }
+        }
+        @keyframes eyeGlow {
+            from { box-shadow: 0 0 30px rgba(255,0,0,0.8); }
+            to { box-shadow: 0 0 50px rgba(255,0,0,1), 0 0 80px rgba(255,100,0,0.6); }
+        }
+        .eye-pupil {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            background: #000;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+        /* 黑屏覆盖层 */
+        .blackout-overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(80,0,0,0.9) 0%, rgba(20,0,0,0.95) 100%);
+            z-index: 3000;
+            display: none;
+            opacity: 0;
+            transition: opacity 1s;
+        }
+        .blackout-overlay.show {
+            display: block;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <h1 id="navTitle">山海经</h1>
+        <button class="lang-btn" onclick="toggleLang()">EN/中</button>
+    </nav>
+
+    <header>
+        <h2 id="mainTitle">山海经</h2>
+        <p id="heroSub">仨特殊异兽交互图鉴</p>
+    </header>
+
+    <div id="grid"></div>
+
+    <!-- 帝江黑屏覆盖层 -->
+    <div id="blackoutOverlay" class="blackout-overlay"></div>
+
+    <!-- 饕餮眼睛容器 -->
+    <div id="eyeTop" class="eye-container" style="top: 10px; left: 50%; transform: translateX(-50%);"><div class="eye"><div class="eye-pupil"></div></div></div>
+    <div id="eyeBottom" class="eye-container" style="bottom: 10px; left: 50%; transform: translateX(-50%);"><div class="eye"><div class="eye-pupil"></div></div></div>
+    <div id="eyeLeft" class="eye-container" style="left: 10px; top: 50%; transform: translateY(-50%);"><div class="eye"><div class="eye-pupil"></div></div></div>
+    <div id="eyeRight" class="eye-container" style="right: 10px; top: 50%; transform: translateY(-50%);"><div class="eye"><div class="eye-pupil"></div></div></div>
+
+    <div id="countdownOverlay" class="countdown-overlay" onclick="cancelCountdown()">
+        <div id="countdownText">5</div>
+    </div>
+
+    <div id="taotieGrowth" class="taotie-growth"></div>
+
+    <div id="modal" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                <div>
+                    <div id="imageContainer" style="position: relative; width: 100%; height: 300px; overflow: hidden; border-radius: 8px; border: 1px solid rgba(212,175,55,0.3);">
+                        <img id="mImg" src="" style="width: 100%; height: 100%; object-fit: cover; transition: all 0.5s;">
+                    </div>
+                    <div style="margin-top: 1rem; text-align: center;">
+                        <button class="btn" onclick="toggleSound()">🔊 <span id="soundBtnText">开启音效</span></button>
+                    </div>
+                </div>
+                <div>
+                    <h3 id="mTitle" style="font-size: 2rem; color: #D4AF37; margin-bottom: 0.5rem;"></h3>
+                    <p id="mSub" style="color: rgba(255,255,255,0.5); margin-bottom: 1rem;"></p>
+                    <div id="mTags" style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem;"></div>
+
+                    <div class="interaction-area">
+                        <h4 id="entryTitle">触发入口</h4>
+                        <p id="mEntry" style="font-size: 0.9rem; line-height: 1.6;"></p>
+                    </div>
+
+                    <div class="interaction-area">
+                        <h4 id="mechTitle">探索机制</h4>
+                        <div id="mMech"></div>
+                        <div id="interactiveControls" style="margin-top: 1rem;"></div>
+                    </div>
+
+                    <div id="mTwistBox" class="twist-interaction hidden">
+                        <div id="mTwist" class="twist-text"></div>
+                        <div id="twistChoices" class="twist-choices"></div>
+                    </div>
+
+                    <div id="mArchives" style="margin-top: 1rem;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+// 异兽数据
+const creatures = [
+    {
+        name: "比翼鸟", enName: "Bi Yi Bird", type: "祥瑞之鸟", enType: "Auspicious Bird",
+        origin: "《海外南经》", enOrigin: "Overseas South Classic",
+        img: "https://i.postimg.cc/Qxvm3p9p/a3b7d3d29d372ee4aff1ccf298f89179.png",
+        entry: "地图'比翼山'区域显示为双生迷雾，需两名用户同时点击进入。",
+        enEntry: "The 'Mount Biyi' area shows twin mist, requiring two users to click simultaneously.",
+        mech: "【左翼视角】见青羽赤喙\n【右翼视角】见相同镜像\n【同步检测】同步率>80%解锁动画",
+        enMech: "[Left Wing] See green feathers\n[Right Wing] See mirrored image\n[Sync Test] >80% unlock animation",
+        twist: "", // 比翼鸟没有文字转折，用声音
+        enTwist: "",
+        twistQuestion: "汝知吾与蛮蛮之别乎？",
+        enTwistQuestion: "Do you know the difference between me and Man Man?",
+        twistChoices: [
+            { text: "比翼鸟为祥瑞，蛮蛮为灾异", enText: "Bi Yi is auspicious, Man Man is disaster", correct: true },
+            { text: "二者本为一体", enText: "They are originally one", correct: false },
+            { text: "不知", enText: "I don't know", correct: false }
+        ],
+        interactType: "biyi",
+        useVoice: true
+    },
+    {
+        name: "帝江", enName: "Di Jiang", type: "混沌之神", enType: "God of Chaos",
+        origin: "《西山经》天山", enOrigin: "Mount Tian",
+        img: "https://i.postimg.cc/ZKXHSrBP/dce962a564dbf47d62c13dea867221bf.png",
+        entry: "需闭眼5秒（若设备支持光线检测），入口显现——'识神退，混沌现'。",
+        enEntry: "Must close eyes 5 seconds—'Consciousness retreats, chaos appears.'",
+        mech: "【六足四翼】触摸屏幕6个区域\n【歌舞】播放音乐，帝江随节奏变形\n【浑沌之喻】点击'开七窍'→黑屏3秒",
+        enMech: "[Six Feet Four Wings] Touch 6 areas\n[Songs] Play music, Di Jiang deforms\n[Chaos] Click 'Open orifices'→Black screen 3s",
+        twist: "",
+        enTwist: "",
+        useVoice: true,
+        twistQuestion: "'汝为吾开窍，吾因知而死；汝不为吾开窍，吾因不知而生。汝即浑沌。'",
+        enTwistQuestion: "'You opened my orifices, I die from knowledge; you didn't, I live from not knowing. You are chaos.'",
+        twistChoices: [
+            { text: "承认：我就是浑沌", enText: "Admit: I am chaos", correct: true },
+            { text: "否认：我非浑沌", enText: "Deny: I am not chaos", correct: false },
+            { text: "沉默", enText: "Remain silent", correct: true }
+        ],
+        interactType: "dijiang",
+        useVoice: false
+    },
+    {
+        name: "饕餮", enName: "Tao Tie", type: "贪欲之兽", enType: "Beast of Greed",
+        origin: "《北山经》钩吾山", enOrigin: "Mount Gouwu",
+        img: "https://i.postimg.cc/prTC2CJY/833453f74fe25cc623ef1841a1cee8be.png",
+        entry: "界面底部出现持续生长的饕餮纹，吞噬其他异兽图标。",
+        enEntry: "Taotie pattern grows at bottom, devouring other beast icons.",
+        mech: "【其目在腋】鼠标移到屏幕边缘寻找眼睛\n【其音如婴儿】播放婴儿哭声\n【食人循环】点击'给食'10次→吞噬退出按钮",
+        enMech: "[Eyes Under Armpits] Move mouse to edge to find eyes\n[Sound Like Baby] Play baby crying\n[Eating Cycle] Click 'Feed' 10 times→Devours exit",
+        twist: "",
+        enTwist: "",
+        useVoice: true,
+        twistQuestion: "'其羊身人面，汝亦人面兽心乎？'",
+        enTwistQuestion: "'Sheep body human face, are you also human-faced beast-hearted?'",
+        twistChoices: [
+            { text: "承认欲望", enText: "Admit your desire", correct: true },
+            { text: "否认", enText: "Deny", correct: false },
+            { text: "反问：汝岂知我心？", enText: "Ask back: How do you know my heart?", correct: true }
+        ],
+        interactType: "taotie",
+        useVoice: false
+    }
+];
+
+let lang = "zh";
+let currentCreature = null;
+let gameState = {};
+let soundEnabled = false;
+let audioContext = null;
+let musicOscillator = null;
+
+// UI文本
+const uiText = {
+    zh: {
+        navTitle: "山海经",
+        mainTitle: "山海经",
+        heroSub: "仨特殊异兽交互图鉴",
+        entryTitle: "触发入口",
+        mechTitle: "探索机制",
+        soundOn: "关闭音效",
+        soundOff: "开启音效",
+        archivesTitle: "解锁档案"
+    },
+    en: {
+        navTitle: "Shan Hai Jing",
+        mainTitle: "Classic of Mountains and Seas",
+        heroSub: "Interactive Bestiary of 3 Special Beasts",
+        entryTitle: "Entry Trigger",
+        mechTitle: "Exploration Mechanism",
+        soundOn: "Sound Off",
+        soundOff: "Sound On",
+        archivesTitle: "Unlocked Archives"
+    }
+};
+
+function initAudio() {
+    if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    }
+}
+
+function playBabyCry() {
+    if (!soundEnabled || !audioContext) return;
+    const oscillator = audioContext.createOscillator();
+    const gainNode = audioContext.createGain();
+    oscillator.connect(gainNode);
+    gainNode.connect(audioContext.destination);
+    oscillator.frequency.setValueAtTime(400, audioContext.currentTime);
+    oscillator.frequency.exponentialRampToValueAtTime(600, audioContext.currentTime + 0.5);
+    oscillator.frequency.exponentialRampToValueAtTime(400, audioContext.currentTime + 1);
+    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.1, audioContext.currentTime + 1.5);
+    oscillator.start(audioContext.currentTime);
+    oscillator.stop(audioContext.currentTime + 1.5);
+}
+
+function playSyncSound(success) {
+    if (!soundEnabled || !audioContext) return;
+    const oscillator = audioContext.createOscillator();
+    const gainNode = audioContext.createGain();
+    oscillator.connect(gainNode);
+    gainNode.connect(audioContext.destination);
+    if (success) {
+        oscillator.frequency.setValueAtTime(440, audioContext.currentTime);
+        oscillator.frequency.exponentialRampToValueAtTime(880, audioContext.currentTime + 0.3);
+    } else {
+        oscillator.frequency.setValueAtTime(440, audioContext.currentTime);
+        oscillator.frequency.exponentialRampToValueAtTime(220, audioContext.currentTime + 0.3);
+    }
+    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+    oscillator.start(audioContext.currentTime);
+    oscillator.stop(audioContext.currentTime + 0.5);
+}
+
+function startChaosMusic() {
+    if (!soundEnabled || !audioContext) return;
+
+    // 停止之前的音乐
+    if (musicOscillator) {
+        musicOscillator.stop();
+        musicOscillator = null;
+    }
+
+    // 创建持续的音乐（使用低频振荡器模拟混沌）
+    const osc = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    const filter = audioContext.createBiquadFilter();
+
+    osc.type = 'sawtooth';
+    osc.frequency.value = 50;
+
+    filter.type = 'lowpass';
+    filter.frequency.value = 200;
+
+    gain.gain.value = 0.15;
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioContext.destination);
+
+    osc.start();
+    musicOscillator = osc;
+
+    // 10秒后自动停止
+    setTimeout(function() {
+        if (musicOscillator) {
+            musicOscillator.stop();
+            musicOscillator = null;
+        }
+    }, 10000);
+}
+
+function stopChaosMusic() {
+    if (musicOscillator) {
+        musicOscillator.stop();
+        musicOscillator = null;
+    }
+}
+
+function playChaosSound() {
+    if (!soundEnabled || !audioContext) return;
+    const bufferSize = audioContext.sampleRate * 2;
+    const buffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+    }
+    const noise = audioContext.createBufferSource();
+    noise.buffer = buffer;
+    const filter = audioContext.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 200;
+    const gainNode = audioContext.createGain();
+    gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 2);
+    noise.connect(filter);
+    filter.connect(gainNode);
+    gainNode.connect(audioContext.destination);
+    noise.start();
+}
+
+function playTypewriterSound() {
+    if (!soundEnabled || !audioContext) return;
+    const osc = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    osc.connect(gain);
+    gain.connect(audioContext.destination);
+    osc.frequency.value = 800 + Math.random() * 400;
+    gain.gain.value = 0.05;
+    osc.start();
+    osc.stop(audioContext.currentTime + 0.05);
+}
+
+function toggleSound() {
+    soundEnabled = !soundEnabled;
+    if (soundEnabled) {
+        initAudio();
+        document.getElementById('soundBtnText').textContent = uiText[lang].soundOn;
+    } else {
+        document.getElementById('soundBtnText').textContent = uiText[lang].soundOff;
+        window.speechSynthesis.cancel();
+    }
+}
+
+function renderGrid() {
+    const grid = document.getElementById("grid");
+    grid.innerHTML = "";
+    creatures.forEach(function(c, i) {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+            <img src="${c.img}" onerror="this.style.display='none'" loading="lazy">
+            <h3>${lang==="zh"?c.name:c.enName}</h3>
+            <p class="type">${lang==="zh"?c.type:c.enType}</p>
+        `;
+        card.onclick = function() { openModal(i); };
+        grid.appendChild(card);
+    });
+}
+
+function openModal(idx) {
+    currentCreature = creatures[idx];
+    gameState = {};
+
+    // 隐藏所有眼睛
+    document.querySelectorAll('.eye-container').forEach(eye => eye.style.display = 'none');
+
+    const img = document.getElementById("mImg");
+    img.className = "";
+    img.style.filter = "";
+    img.style.transform = "";
+
+    document.getElementById("mTitle").textContent = lang==="zh"?currentCreature.name:currentCreature.enName;
+    document.getElementById("mSub").textContent = lang==="zh"?currentCreature.enName:currentCreature.name;
+    document.getElementById("mImg").src = currentCreature.img;
+    document.getElementById("mEntry").textContent = lang==="zh"?currentCreature.entry:currentCreature.enEntry;
+    document.getElementById("mMech").innerHTML = (lang==="zh"?currentCreature.mech:currentCreature.enMech).replace(/\n/g, "<br>");
+
+    document.getElementById("mTags").innerHTML = `
+        <span style="padding: 0.25rem 0.75rem; background: rgba(201,55,44,0.2); color: #C9372C; border-radius: 9999px; font-size: 0.875rem; border: 1px solid rgba(201,55,44,0.5);">${lang==="zh"?currentCreature.origin:currentCreature.enOrigin}</span>
+        <span style="padding: 0.25rem 0.75rem; background: rgba(47,93,80,0.2); color: #4a9; border-radius: 9999px; font-size: 0.875rem; border: 1px solid rgba(47,93,80,0.5);">${lang==="zh"?currentCreature.type:currentCreature.enType}</span>
+    `;
+
+    generateInteractiveControls(currentCreature.interactType);
+
+    document.getElementById("mTwistBox").classList.add("hidden");
+    document.getElementById("mArchives").innerHTML = "";
+
+    document.getElementById("modal").classList.add("show");
+}
+
+function generateInteractiveControls(type) {
+    const container = document.getElementById("interactiveControls");
+    container.innerHTML = "";
+
+    if (type === "biyi") {
+        container.innerHTML = `
+            <div style="margin-top: 1rem;">
+                <button class="btn" onclick="activateWing('left')">${lang==="zh"?"左翼视角":"Left Wing"}</button>
+                <button class="btn" onclick="activateWing('right')">${lang==="zh"?"右翼视角":"Right Wing"}</button>
+                <button class="btn" onclick="testSync()">${lang==="zh"?"尝试同步":"Try Sync"}</button>
+            </div>
+            <div id="wingStatus" style="margin-top: 1rem; font-size: 0.9rem;"></div>
+            <div class="sync-indicator">
+                <div id="syncBar" class="sync-bar"></div>
+            </div>
+            <div id="syncResult" style="margin-top: 0.5rem; font-weight: bold;"></div>
+        `;
+        gameState = { left: false, right: false, syncRate: 0 };
+    } else if (type === "dijiang") {
+        container.innerHTML = `
+            <div style="margin-top: 1rem;">
+                <button class="btn" onclick="startCountdown()">${lang==="zh"?"闭眼5秒":"Close Eyes 5s"}</button>
+                <button class="btn" onclick="playMusicAndAnimate()">${lang==="zh"?"播放音乐":"Play Music"}</button>
+                <button class="btn" onclick="openOrifices()">${lang==="zh"?"开七窍":"Open Orifices"}</button>
+            </div>
+            <div class="touch-points" id="touchPoints" style="margin-top: 1rem; opacity: 0.3;">
+                ${Array(6).fill(0).map((_,i) => `<div class="touch-point" onclick="touchPoint(${i})">${i+1}</div>`).join('')}
+            </div>
+            <div id="touchStatus" style="margin-top: 0.5rem; font-size: 0.9rem;"></div>
+        `;
+        gameState = { eyesClosed: false, touched: [], musicPlaying: false };
+    } else if (type === "taotie") {
+        container.innerHTML = `
+            <div style="margin-top: 1rem;">
+                <button class="btn" onclick="feedTaotie()">${lang==="zh"?"给食":"Feed"}</button>
+                <button class="btn" onclick="findEyes()">${lang==="zh"?"寻找眼睛":"Find Eyes"}</button>
+                <button class="btn" onclick="playBabyCryAndAnimate()">${lang==="zh"?"婴儿哭声":"Baby Cry"}</button>
+            </div>
+            <div style="margin-top: 1rem;">
+                <span>${lang==="zh"?"喂食次数:":"Feed Count:"} </span>
+                <span id="feedCount" style="font-size: 1.5rem; color: #D4AF37; font-weight: bold;">0</span>
+                <span>/10</span>
+            </div>
+            <div class="progress-bar">
+                <div id="feedProgress" class="progress-fill"></div>
+            </div>
+            <div id="taotieStatus" style="margin-top: 0.5rem; font-size: 0.9rem; color: #C9372C;"></div>
+        `;
+        gameState = { feedCount: 0, eyesFound: false };
+    }
+}
+
+function activateWing(side) {
+    gameState[side] = true;
+    const img = document.getElementById("mImg");
+    const status = document.getElementById("wingStatus");
+
+    if (side === "left") {
+        img.classList.add("wing-left");
+        setTimeout(() => img.classList.remove("wing-left"), 1000);
+    } else {
+        img.classList.add("wing-right");
+        setTimeout(() => img.classList.remove("wing-right"), 1000);
+    }
+
+    const text = lang === "zh" 
+        ? `已激活${side==="left"?"左翼":"右翼"}视角${gameState.left && gameState.right ? "（双翼已齐）" : ""}`
+        : `${side==="left"?"Left":"Right"} wing activated${gameState.left && gameState.right ? " (Both ready)" : ""}`;
+    status.textContent = text;
+    status.style.color = "#D4AF37";
+}
+
+function testSync() {
+    if (!gameState.left || !gameState.right) {
+        alert(lang==="zh"?"请先激活左右两翼视角":"Please activate both wings first");
+        return;
+    }
+
+    const syncRate = Math.floor(Math.random() * 60) + 40;
+    gameState.syncRate = syncRate;
+
+    document.getElementById("syncBar").style.width = syncRate + "%";
+
+    const resultDiv = document.getElementById("syncResult");
+    const img = document.getElementById("mImg");
+
+    if (syncRate > 80) {
+        resultDiv.textContent = lang==="zh"?`同步率${syncRate}% - 解锁完整动画！`:`Sync ${syncRate}% - Unlocked!`;
+        resultDiv.style.color = "#4a9";
+        playSyncSound(true);
+        img.classList.add("mirror-effect");
+        setTimeout(() => img.classList.remove("mirror-effect"), 2000);
+        setTimeout(showTwistInteraction, 1000);
+    } else if (syncRate < 50) {
+        resultDiv.textContent = lang==="zh"?`同步率${syncRate}% - 触发'偏枯'状态`:`Sync ${syncRate}% - Lopsided!`;
+        resultDiv.style.color = "#C9372C";
+        playSyncSound(false);
+        img.style.transform = "rotate(15deg)";
+        setTimeout(() => img.style.transform = "", 1000);
+    } else {
+        resultDiv.textContent = lang==="zh"?`同步率${syncRate}% - 继续尝试`:`Sync ${syncRate}% - Keep trying`;
+        resultDiv.style.color = "#D4AF37";
+    }
+}
+
+function startCountdown() {
+    const overlay = document.getElementById("countdownOverlay");
+    const text = document.getElementById("countdownText");
+    let count = 5;
+
+    overlay.style.display = "flex";
+    text.textContent = count;
+
+    const beep = setInterval(function() {
+        if (soundEnabled && audioContext) {
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+            osc.frequency.value = 800;
+            gain.gain.value = 0.1;
+            osc.start();
+            osc.stop(audioContext.currentTime + 0.1);
+        }
+    }, 1000);
+
+    const timer = setInterval(function() {
+        count--;
+        if (count > 0) {
+            text.textContent = count;
+        } else {
+            clearInterval(timer);
+            clearInterval(beep);
+            overlay.style.display = "none";
+            gameState.eyesClosed = true;
+            document.getElementById("touchPoints").style.opacity = "1";
+            playChaosSound();
+            alert(lang==="zh"?"识神退，混沌现！触摸六处反馈点。":"Consciousness retreats, chaos appears!");
+        }
+    }, 1000);
+}
+
+function cancelCountdown() {
+    document.getElementById("countdownOverlay").style.display = "none";
+}
+
+function touchPoint(idx) {
+    if (!gameState.eyesClosed) {
+        alert(lang==="zh"?"请先闭眼5秒！":"Close eyes for 5 seconds first!");
+        return;
+    }
+
+    if (!gameState.touched.includes(idx)) {
+        gameState.touched.push(idx);
+        event.target.classList.add("active");
+
+        if (soundEnabled && audioContext) {
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+            osc.frequency.value = 200 + idx * 100;
+            gain.gain.value = 0.2;
+            osc.start();
+            osc.stop(audioContext.currentTime + 0.2);
+        }
+
+        const status = document.getElementById("touchStatus");
+        status.textContent = lang==="zh"?`已激活 ${gameState.touched.length}/6 处`:`Activated ${gameState.touched.length}/6`;
+
+        if (gameState.touched.length === 6) {
+            setTimeout(showTwistInteraction, 500);
+        }
+    }
+}
+
+function playMusicAndAnimate() {
+    gameState.musicPlaying = !gameState.musicPlaying;
+    const img = document.getElementById("mImg");
+
+    if (gameState.musicPlaying) {
+        img.classList.add("chaos-deform");
+        startChaosMusic();
+        alert(lang==="zh"?"音乐播放中（10秒），帝江随节奏变形...":"Music playing (10s), Di Jiang deforms...");
+    } else {
+        img.classList.remove("chaos-deform");
+        stopChaosMusic();
+        alert(lang==="zh"?"音乐已停止":"Music stopped");
+    }
+}
+
+function openOrifices() {
+    playChaosSound();
+    const blackout = document.getElementById("blackoutOverlay");
+    blackout.classList.add("show");
+
+    setTimeout(function() {
+        blackout.classList.remove("show");
+        showTwistInteraction();
+    }, 3000);
+}
+
+function feedTaotie() {
+    gameState.feedCount++;
+    document.getElementById("feedCount").textContent = gameState.feedCount;
+    document.getElementById("feedProgress").style.width = (gameState.feedCount * 10) + "%";
+
+    const growth = document.getElementById("taotieGrowth");
+    growth.style.height = (gameState.feedCount * 10) + "px";
+
+    if (soundEnabled && audioContext) {
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        osc.connect(gain);
+        gain.connect(audioContext.destination);
+        osc.type = 'sawtooth';
+        osc.frequency.value = 100 + Math.random() * 50;
+        gain.gain.value = 0.3;
+        osc.start();
+        osc.stop(audioContext.currentTime + 0.3);
+    }
+
+    const img = document.getElementById("mImg");
+    const status = document.getElementById("taotieStatus");
+
+    if (gameState.feedCount >= 10) {
+        status.textContent = lang==="zh"?"饕餮已吞噬退出按钮！":"Taotie devoured the exit button!";
+        img.classList.add("taotie-devour");
+        document.querySelector(".close-btn").style.display = "none";
+        setTimeout(showTwistInteraction, 500);
+    } else if (gameState.feedCount >= 7) {
+        status.textContent = lang==="zh"?"饕餮胃口越来越大...":"Growing appetite...";
+        img.style.filter = "brightness(1.2) contrast(1.1)";
+    }
+}
+
+function findEyes() {
+    if (gameState.eyesFound) {
+        alert(lang==="zh"?"已经找到眼睛了！":"Already found the eyes!");
+        return;
+    }
+
+    alert(lang==="zh"?"饕餮之眼隐藏在图片中！点击图片寻找！":"Taotie's eyes are hidden in the image! Click the image to find them!");
+
+    // 给图片添加点击事件
+    const img = document.getElementById("mImg");
+    img.style.cursor = "crosshair";
+    img.onclick = function(e) {
+        // 获取点击位置相对于图片的比例
+        const rect = img.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width;
+        const y = (e.clientY - rect.top) / rect.height;
+
+        // 无论点击哪里都算找到（简化版）
+        gameState.eyesFound = true;
+        img.style.cursor = "default";
+        img.onclick = null;
+
+        // 在点击位置显示眼睛动画
+        showEyeAtPosition(e.clientX, e.clientY);
+
+        if (soundEnabled && audioContext) {
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+            osc.frequency.setValueAtTime(400, audioContext.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(800, audioContext.currentTime + 0.5);
+            gain.gain.value = 0.3;
+            osc.start();
+            osc.stop(audioContext.currentTime + 0.5);
+        }
+
+        alert(lang==="zh"?"发现饕餮之眼！其目在腋！":"Found Taotie's eyes! Eyes under armpits!");
+    };
+}
+
+function showEyeAtPosition(x, y) {
+    // 创建临时眼睛元素
+    const eye = document.createElement('div');
+    eye.style.cssText = `
+        position: fixed;
+        width: 80px;
+        height: 80px;
+        left: ${x - 40}px;
+        top: ${y - 40}px;
+        z-index: 2000;
+        pointer-events: none;
+        animation: eyeAppear 0.5s ease-out;
+    `;
+    eye.innerHTML = `
+        <div style="
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 30%, #fff 0%, #ff4444 20%, #cc0000 60%, #660000 100%);
+            border-radius: 50%;
+            box-shadow: 0 0 60px rgba(255,0,0,1), 0 0 100px rgba(255,50,0,0.8);
+        ">
+            <div style="
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                width: 25px;
+                height: 25px;
+                background: #000;
+                border-radius: 50%;
+                transform: translate(-50%, -50%);
+            "></div>
+        </div>
+    `;
+    document.body.appendChild(eye);
+
+    // 3秒后移除
+    setTimeout(() => eye.remove(), 3000);
+}
+
+
+
+function playBabyCryAndAnimate() {
+    playBabyCry();
+
+    const choice = confirm(lang==="zh"?"播放婴儿哭声...\n\n确定=寻找声源（面对）\n取消=关闭声音（逃避）":"Baby crying...\n\nOK=Find source (face)\nCancel=Close (escape)");
+
+    if (choice) {
+        const img = document.getElementById("mImg");
+        img.style.animation = "shake 0.5s";
+        setTimeout(() => img.style.animation = "", 500);
+        alert(lang==="zh"?"你选择面对恐惧":"You faced the fear");
+    } else {
+        alert(lang==="zh"?"你选择逃避":"You escaped");
+    }
+}
+
+function showTwistInteraction() {
+    const twistBox = document.getElementById("mTwistBox");
+    const twistText = document.getElementById("mTwist");
+    const twistChoices = document.getElementById("twistChoices");
+
+    twistBox.classList.remove("hidden");
+    twistBox.classList.add("fade-in");
+
+    // 所有异兽都使用语音朗读（飘渺效果）
+    const creatureName = lang === "zh" ? currentCreature.name : currentCreature.enName;
+    twistText.innerHTML = `<span style="color: #D4AF37; font-size: 1.1rem; opacity: 0.8;">${lang==="zh"?"【聆听"+creatureName+"的声音】":"【Listen to "+creatureName+"'s voice】"}</span>`;
+
+    // 朗读转折内容（飘渺效果）
+    const question = lang==="zh"?currentCreature.twistQuestion:currentCreature.enTwistQuestion;
+    speakEtherealText(question, lang==="en");
+
+    // 显示文字（淡入效果）
+    setTimeout(function() {
+        twistText.innerHTML += `<br><br><span style="color: rgba(245,230,211,0.9); font-size: 1.2rem; font-style: italic; text-shadow: 0 0 10px rgba(212,175,55,0.5);">${question}</span>`;
+    }, 500);
+
+    // 朗读完成后显示选择
+    const delay = lang === "zh" ? question.length * 200 + 1000 : question.length * 100 + 1000;
+    setTimeout(function() {
+        showTwistChoices();
+    }, delay);
+}
+
+// 飘渺声音朗读（只播放两遍）
+function speakEtherealText(text, isEn) {
+    if (!soundEnabled) return;
+
+    // 先停止之前的语音
+    window.speechSynthesis.cancel();
+    if (window.voiceTimeout) {
+        clearTimeout(window.voiceTimeout);
+    }
+
+    if ('speechSynthesis' in window) {
+        const voices = window.speechSynthesis.getVoices();
+        const voice = voices.find(v => {
+            if (isEn) return v.name.includes('Google US English') || v.lang.includes('en');
+            return v.name.includes('Google 普通话') || v.lang.includes('zh');
+        });
+
+        // 第一遍（主音）
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = isEn ? 'en-US' : 'zh-CN';
+        utterance.rate = 0.65;
+        utterance.pitch = 0.75;
+        utterance.volume = 0.9;
+        if (voice) utterance.voice = voice;
+
+        window.speechSynthesis.speak(utterance);
+
+        // 第二遍（回声，只播放一次）
+        window.voiceTimeout = setTimeout(() => {
+            // 检查是否还在当前异兽界面
+            if (!document.getElementById("modal").classList.contains("show")) {
+                return; // 如果已经退出，不再播放
+            }
+
+            if (soundEnabled) {
+                const echo = new SpeechSynthesisUtterance(text);
+                echo.lang = isEn ? 'en-US' : 'zh-CN';
+                echo.rate = 0.55;
+                echo.pitch = 0.65;
+                echo.volume = 0.4;
+                if (voice) echo.voice = voice;
+                window.speechSynthesis.speak(echo);
+            }
+        }, 800);
+    }
+}
+
+function showTwistChoices() {
+    const twistChoices = document.getElementById("twistChoices");
+    twistChoices.innerHTML = "";
+
+    const choices = currentCreature.twistChoices;
+    choices.forEach(function(choice, idx) {
+        const btn = document.createElement("button");
+        btn.className = "twist-btn";
+        btn.textContent = lang==="zh"?choice.text:choice.enText;
+        btn.onclick = function() { handleTwistChoice(choice, idx); };
+        twistChoices.appendChild(btn);
+    });
+}
+
+function handleTwistChoice(choice, idx) {
+    const twistText = document.getElementById("mTwist");
+
+    if (choice.correct) {
+        twistText.innerHTML += `<br><br><span style="color: #4a9;">${lang==="zh"?"【领悟】":"【Enlightenment】"}</span>`;
+        playSyncSound(true);
+    } else {
+        twistText.innerHTML += `<br><br><span style="color: #C9372C;">${lang==="zh"?"【迷茫】":"【Confusion】"}</span>`;
+        playSyncSound(false);
+    }
+
+    document.getElementById("twistChoices").innerHTML = "";
+    showArchives();
+}
+
+function showArchives() {
+    // 根据当前异兽显示特定档案
+    const archivesData = {
+        "比翼鸟": {
+            zh: [
+                {level: "基础", text: "比翼鸟象征夫妻恩爱，需双飞双宿，单只无法飞行"},
+                {level: "进阶", text: "《尔雅·释地》载其：「南方有比翼鸟焉，不比不飞，其名谓之鹣鹣」"},
+                {level: "隐藏", text: "与蛮蛮同源：比翼鸟为祥瑞，蛮蛮为灾异，实为一物两面"}
+            ],
+            en: [
+                {level: "Basic", text: "Bi Yi Bird symbolizes marital love, must fly in pairs"},
+                {level: "Advanced", text: "Shan Hai Jing: 'Shaped like duck, one wing one eye, fly only together'"},
+                {level: "Hidden", text: "Same origin as Man Man: auspicious vs disaster, two sides of one entity"}
+            ]
+        },
+        "帝江": {
+            zh: [
+                {level: "基础", text: "帝江即混沌，六足四翼无面目，为中央之帝"},
+                {level: "进阶", text: "《庄子》载：'浑沌待之甚善'，倏忽为报德日凿一窍，七日而浑沌死"},
+                {level: "隐藏", text: "混沌之死隐喻：知识即死亡，无知即生存，启蒙的悖论"}
+            ],
+            en: [
+                {level: "Basic", text: "Di Jiang is Chaos: six feet four wings, no face, Central Emperor"},
+                {level: "Advanced", text: "Zhuangzi: 'Chaos treated them well', they carved seven orifices, Chaos died"},
+                {level: "Hidden", text: "Paradox of enlightenment: knowledge brings death, ignorance brings life"}
+            ]
+        },
+        "饕餮": {
+            zh: [
+                {level: "基础", text: "饕餮羊身人面，目在腋下，虎齿人爪，贪食无厌"},
+                {level: "进阶", text: "青铜器饕餮纹：警示贪欲，'食人未咽，害及其身'"},
+                {level: "隐藏", text: "现代隐喻：消费主义即饕餮，欲望永不满足，最终吞噬自我"}
+            ],
+            en: [
+                {level: "Basic", text: "Tao Tie: sheep body human face, eyes under armpits, insatiable greed"},
+                {level: "Advanced", text: "Bronze ware Taotie pattern: warning against greed"},
+                {level: "Hidden", text: "Modern metaphor: consumerism is Taotie, desire consumes self"}
+            ]
+        }
+    };
+
+    const creatureName = lang === "zh" ? currentCreature.name : currentCreature.enName;
+    const archives = archivesData[currentCreature.name] || archivesData["比翼鸟"];
+    const archiveList = lang === "zh" ? archives.zh : archives.en;
+
+    const archDiv = document.getElementById("mArchives");
+    archDiv.innerHTML = `<h4 style="color: #D4AF37; margin-bottom: 0.5rem;">${uiText[lang].archivesTitle} - ${creatureName}</h4>`;
+    archiveList.forEach(function(a) {
+        archDiv.innerHTML += `
+            <div style="background: rgba(0,0,0,0.2); border-left: 4px solid #D4AF37; padding: 0.75rem; margin: 0.5rem 0; border-radius: 0 0.25rem 0.25rem 0;">
+                <span style="color: rgba(212,175,55,0.9); font-weight: bold;">${a.level}:</span> <span style="color: rgba(245,230,211,0.9);">${a.text}</span>
+            </div>
+        `;
+    });
+}
+
+function closeModal(e) {
+    if (e && e.target !== e.currentTarget) return;
+    document.getElementById("modal").classList.remove("show");
+    document.getElementById("taotieGrowth").style.height = "0";
+    document.querySelector(".close-btn").style.display = "block";
+    document.getElementById("mImg").className = "";
+
+    // 隐藏眼睛
+    document.querySelectorAll('.eye-container').forEach(eye => eye.style.display = 'none');
+
+    // 停止音乐
+    stopChaosMusic();
+
+    // 立即停止所有语音
+    window.speechSynthesis.cancel();
+
+    // 清除待播放的语音定时器
+    if (window.voiceTimeout) {
+        clearTimeout(window.voiceTimeout);
+        window.voiceTimeout = null;
+    }
+}
+
+function toggleLang() {
+    lang = lang === "zh" ? "en" : "zh";
+
+    document.getElementById("navTitle").textContent = uiText[lang].navTitle;
+    document.getElementById("mainTitle").textContent = uiText[lang].mainTitle;
+    document.getElementById("heroSub").textContent = uiText[lang].heroSub;
+    document.getElementById("soundBtnText").textContent = soundEnabled ? uiText[lang].soundOn : uiText[lang].soundOff;
+
+    const entryTitle = document.getElementById("entryTitle");
+    const mechTitle = document.getElementById("mechTitle");
+    if (entryTitle) entryTitle.textContent = uiText[lang].entryTitle;
+    if (mechTitle) mechTitle.textContent = uiText[lang].mechTitle;
+
+    renderGrid();
+
+    if (document.getElementById("modal").classList.contains("show") && currentCreature) {
+        const idx = creatures.indexOf(currentCreature);
+        if (idx !== -1) openModal(idx);
+    }
+}
+
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-10px); }
+        50% { transform: translateX(10px); }
+        75% { transform: translateX(-10px); }
+    }
+    @keyframes eyeAppear {
+        0% { transform: scale(0); opacity: 0; }
+        50% { transform: scale(1.2); opacity: 1; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+`;
+document.head.appendChild(style);
+
+document.addEventListener("DOMContentLoaded", renderGrid);
+</script>
+</body>
+</html>
